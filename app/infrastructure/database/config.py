@@ -17,7 +17,8 @@ class Settings(BaseSettings):
     # Seguridad (JWT)
     JWT_SECRET_KEY: str = "cambiar-este-secreto-en-produccion-labtracker-2026"
     JWT_ALGORITHM: str = "HS256"
-    JWT_EXPIRE_MINUTES: int = 60
+    JWT_ACCESS_EXPIRE_MINUTES: int = 15
+    JWT_REFRESH_EXPIRE_MINUTES: int = 10080  # 7 días
 
     # Usuario administrador creado al arrancar si no existe.
     ADMIN_USERNAME: str = "admin"
@@ -26,6 +27,10 @@ class Settings(BaseSettings):
     # Limitacion de peticiones (ventana de 60 segundos)
     RATE_LIMIT_PER_MINUTE: int = 100
     LOGIN_RATE_LIMIT_PER_MINUTE: int = 5
+
+    # Reportes
+    REPORTES_PATH: str = "./reportes"
+    REPORTES_FORMATOS_PERMITIDOS: str = "excel,pdf"
 
     model_config = SettingsConfigDict(
         env_file=".env",

@@ -12,6 +12,7 @@ from app.api.endpoints import (
     laboratorio_router,
     licencia_router,
     matricula_router,
+    reportes_router,
     rol_router,
     tipo_equipo_router,
     usuario_router,
@@ -50,6 +51,7 @@ for router in (
     alumno_router,
     matricula_router,
     licencia_router,
+    reportes_router,
     horario_router,
     incidente_router,
 ):

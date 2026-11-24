@@ -143,11 +143,14 @@ Variables de entorno de seguridad (ver `.env.example`):
 ```
 JWT_SECRET_KEY=cambiar-este-secreto-en-produccion
 JWT_ALGORITHM=HS256
-JWT_EXPIRE_MINUTES=60
+JWT_ACCESS_EXPIRE_MINUTES=15
+JWT_REFRESH_EXPIRE_MINUTES=10080
 ADMIN_USERNAME=admin
 ADMIN_PASSWORD=admin123
 RATE_LIMIT_PER_MINUTE=100
 LOGIN_RATE_LIMIT_PER_MINUTE=5
+REPORTES_PATH=./reportes
+REPORTES_FORMATOS_PERMITIDOS=excel,pdf
 ```
 
 **Rate limiting**: middleware en memoria con ventana deslizante de 60 s por IP. General: 100 req/min; `/auth/login`: 5 req/min para mitigar fuerza bruta. Al excederse responde `429` con `codigo: RATE_LIMIT_EXCEEDED`, header `Retry-After` y cabeceras `X-RateLimit-Limit`/`X-RateLimit-Remaining`. En despliegues multi-instancia se debe usar un backend compartido (Redis). También se añaden cabeceras de seguridad (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`).
@@ -197,3 +200,34 @@ Notas de negocio aplicadas en el servicio:
 ### Base de datos
 
 Al iniciar la app se crean las tablas nuevas y, en SQLite, se agregan a una base ya existente las columnas `equipos.tipo_equipo_id`, `equipos.categoria` (y las de costo/licenciamiento) y `asignaciones_workstation.alumno_id` (no se requiere Alembic para este proyecto).
+
+### Autenticación JWT con Refresh Tokens
+
+El flujo de autenticación usa pares de tokens:
+
+1. `POST /auth/login` → devuelve `access_token` (15 min) y `refresh_token` (7 días).
+2. `POST /auth/refresh` → renueva el access token usando el refresh token (rotación automática).
+3. `POST /auth/revoke` → revoca un refresh token específico.
+4. `POST /auth/logout` → cierra la sesión revocando el refresh token.
+5. `GET /auth/me` → devuelve el perfil del usuario autenticado.
+
+Claims del JWT: `sub` (username), `rol` (nombre del rol), `avatar` (URL de foto), `iat`, `exp`, `typ` (access/refresh) y `jti` (solo refresh tokens).
+
+### Reportes (Excel y PDF)
+
+Restringidos a `administrador` y `gestion_laboratorios`. Generan archivos con formato institucional (encabezados, estilos, bordes, anchos de columna, formatos de fecha y totales).
+
+| Endpoint | Descripción | Formatos |
+|----------|-------------|----------|
+| `GET /reportes/equipos` | Estado y detalle de equipos inventariados | Excel, PDF |
+| `GET /reportes/incidencias` | Estado e historial de incidencias reportadas | Excel, PDF |
+| `GET /reportes/horarios` | Horarios, turnos, docentes y asignaciones de workstation | Excel, PDF |
+| `GET /reportes/matriculas` | Alumnos matriculados por turno con carrera y estado | Excel, PDF |
+| `GET /reportes/laboratorios` | Estado de laboratorios (código, nombre, capacidad, estado) | Excel, PDF |
+| `GET /reportes/descargar/{nombre_archivo}` | Descarga el archivo generado | Binario |
+
+Parámetros comunes: `?formato=excel\|pdf` y filtros opcionales (`laboratorio_id`, `equipo_id`, `horario_id`, `fecha_desde`). La respuesta incluye `descarga_url` para obtener el archivo.
+
+### Plantillas .http
+
+En `app/api/http/` hay un archivo por grupo de endpoints (`auth.http`, `equipo.http`, `laboratorio.http`, `licencia.http`, `matricula.http`, `tipo_equipo.http`, `horario.http`, `incidente.http`, `workstation.http`, `roles.http`, `usuarios.http`, `reportes.http`). Ábrelos con la extensión REST Client de VS Code o JetBrains; cada uno define `@baseUrl`, `@token` y una petición por endpoint con datos válidos. El de matrículas incluye el multipart para subir `matriculados.xlsx`.

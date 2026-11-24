@@ -6,6 +6,7 @@ from sqlmodel import Field, Relationship, SQLModel
 from app.domain.entities.comun import PATRON_CORREO, PATRON_CODIGO, _ahora
 
 if TYPE_CHECKING:
+    from app.domain.entities.refresh_token import RefreshToken
     from app.domain.entities.rol import Rol
 
 
@@ -27,6 +28,7 @@ class Usuario(SQLModel, table=True):
     actualizado_en: datetime = Field(default_factory=_ahora, nullable=False)
 
     rol: Optional["Rol"] = Relationship(back_populates="usuarios")
+    refresh_tokens: list["RefreshToken"] = Relationship(back_populates="usuario")
 
     def validar(self) -> None:
         if not PATRON_CODIGO.match(self.username.strip().upper()):

@@ -1,7 +1,7 @@
 @baseUrl = http://127.0.0.1:8000
 
-### Login (unico medio de acceso: username + password)
-# El token devuelto está en: details.access_token
+### 1. Login (username + contrasena) -> devuelve access_token y refresh_token
+# El token de acceso dura 15 min, el de refresco 7 dias.
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
@@ -10,6 +10,31 @@ Content-Type: application/json
   "password": "admin123"
 }
 
-### Usuario autenticado actual
+### 2. Renovar access token usando refresh_token (rotacion de refresh token)
+# El refresh_token usado se revoca y se emite uno nuevo.
+POST {{baseUrl}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refresh_token": "PEGAR_REFRESH_TOKEN_AQUI"
+}
+
+### 3. Revocar un refresh token específico
+POST {{baseUrl}}/auth/revoke
+Content-Type: application/json
+
+{
+  "refresh_token": "PEGAR_REFRESH_TOKEN_AQUI"
+}
+
+### 4. Cerrar sesion (revoca refresh token si se envia)
+POST {{baseUrl}}/auth/logout
+Content-Type: application/json
+
+{
+  "refresh_token": "PEGAR_REFRESH_TOKEN_AQUI_O_DEJAR_VACIO"
+}
+
+### 5. Usuario autenticado (Bearer token)
 GET {{baseUrl}}/auth/me
 Authorization: Bearer {{token}}

@@ -43,7 +43,23 @@ from .usuario_dto import (
     CrearUsuarioDTO,
     ActualizarUsuarioDTO,
 )
-from .auth_dto import LoginDTO, TokenDTO
+from .auth_dto import (
+    LoginDTO,
+    TokenDTO,
+    RefreshDTO,
+    RevokeDTO,
+    LogoutDTO,
+    UsuarioPerfilDTO,
+)
+from .reporte_dto import (
+    ParametrosReporteDTO,
+    ResultadoReporteDTO,
+    DatosReporteEquiposDTO,
+    DatosReporteIncidenciasDTO,
+    DatosReporteHorariosDTO,
+    DatosReporteMatriculasDTO,
+    DatosReporteLaboratoriosDTO,
+)
 
 __all__ = [
     "AlumnoDTO", "CrearAlumnoDTO", "ActualizarAlumnoDTO",
@@ -58,5 +74,10 @@ __all__ = [
     "ErrorFilaExcelDTO", "ResultadoCargaMatriculaDTO", "ColumnaPlantillaDTO",
     "RolDTO", "CrearRolDTO", "ActualizarRolDTO",
     "UsuarioDTO", "CrearUsuarioDTO", "ActualizarUsuarioDTO",
-    "LoginDTO", "TokenDTO",
+    "LoginDTO", "TokenDTO", "RefreshDTO", "RevokeDTO", "LogoutDTO",
+    "UsuarioPerfilDTO",
+    "ParametrosReporteDTO", "ResultadoReporteDTO",
+    "DatosReporteEquiposDTO", "DatosReporteIncidenciasDTO",
+    "DatosReporteHorariosDTO", "DatosReporteMatriculasDTO",
+    "DatosReporteLaboratoriosDTO",
 ]

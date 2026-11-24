@@ -3,17 +3,19 @@ services:
     image: postgres:16-alpine
     container_name: labtracker-postgres
     restart: unless-stopped
+    env_file:
+      - .env
     environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-labtracker}
+      POSTGRES_USER: ${POSTGRES_USER:-labtracker}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-labtracker}
       PGDATA: /var/lib/postgresql/data/pgdata
     ports:
-      - "${POSTGRES_PORT}:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-labtracker} -d ${POSTGRES_DB:-labtracker}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -25,11 +27,29 @@ services:
       dockerfile: Dockerfile
     container_name: labtracker-api
     restart: unless-stopped
+    env_file:
+      - .env
     environment:
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-labtracker}:${POSTGRES_PASSWORD:-labtracker}@db:5432/${POSTGRES_DB:-labtracker}
       DEBUG: "false"
+      # JWT
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-cambiar-este-secreto-en-produccion-labtracker-2026}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      JWT_ACCESS_EXPIRE_MINUTES: ${JWT_ACCESS_EXPIRE_MINUTES:-15}
+      JWT_REFRESH_EXPIRE_MINUTES: ${JWT_REFRESH_EXPIRE_MINUTES:-10080}
+      # Usuario administrador semilla
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      # Rate limiting
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-100}
+      LOGIN_RATE_LIMIT_PER_MINUTE: ${LOGIN_RATE_LIMIT_PER_MINUTE:-5}
+      # Reportes
+      REPORTES_PATH: ${REPORTES_PATH:-/app/reportes}
+      REPORTES_FORMATOS_PERMITIDOS: ${REPORTES_FORMATOS_PERMITIDOS:-excel,pdf}
     ports:
       - "8000:8000"
+    volumes:
+      - ./reportes:/app/reportes
     depends_on:
       db:
         condition: service_healthy

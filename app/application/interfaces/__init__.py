@@ -10,3 +10,5 @@ from .workstation_service import AbstractWorkstationService
 from .rol_service import AbstractRolService
 from .usuario_service import AbstractUsuarioService
 from .auth_service import AbstractAuthService
+from .reporte_service import AbstractReporteService
+from .reporte_service import AbstractReporteService

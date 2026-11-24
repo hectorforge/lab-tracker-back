@@ -10,7 +10,7 @@ class ParametrosPaginacion(BaseModel):
     """Parámetros de paginación que el router entrega al repositorio."""
 
     pagina: int = Field(default=1, ge=1)
-    tamano_pagina: int = Field(default=10, ge=1, le=100)
+    tamano_pagina: int = Field(default=10, ge=1, le=10000)
 
     @property
     def offset(self) -> int:

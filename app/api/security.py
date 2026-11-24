@@ -3,14 +3,24 @@
 from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from app.application.security import decodificar_token
+from app.application.security import (
+    decodificar_token,
+    extraer_usuario_y_rol,
+)
 from app.domain.entities import RolNombre, Usuario
-from app.domain.exceptions import ForbiddenException, UnauthorizedException
+from app.domain.exceptions import (
+    ForbiddenException,
+    TokenExpiradoException,
+    TokenInvalidoException,
+    UnauthorizedException,
+)
 from app.infrastructure.database import get_session
 from app.infrastructure.repositories import UsuarioRepository
 
 _esquema = HTTPBearer(
-    scheme_name="Bearer", description="Token JWT obtenido en POST /auth/login", auto_error=False
+    scheme_name="Bearer",
+    description="Token JWT de acceso obtenido en POST /auth/login",
+    auto_error=False,
 )
 
 
@@ -28,20 +38,29 @@ def get_usuario_actual(
         Usuario: Usuario autenticado con su rol cargado.
 
     Raises:
-        UnauthorizedException: Si falta el token, es inválido o la cuenta
-            está desactivada.
+        UnauthorizedException: Si falta el token, es inválido, expirado o la
+            cuenta está desactivada.
     """
     if credenciales is None:
         raise UnauthorizedException("Se requiere un token de acceso Bearer.")
 
-    payload = decodificar_token(credenciales.credentials)
-    username = payload.get("sub")
-    if not username:
-        raise UnauthorizedException("El token no contiene un usuario válido.")
+    try:
+        payload = decodificar_token(credenciales.credentials, tipo_esperado="access")
+    except TokenExpiradoException:
+        raise UnauthorizedException("El token de acceso ha expirado.")
+    except TokenInvalidoException:
+        raise UnauthorizedException("El token de acceso no es válido.")
+
+    username, rol, _avatar = extraer_usuario_y_rol(payload)
 
     usuario = UsuarioRepository(session).get_by_username(username)
-    if not usuario or not usuario.activo:
-        raise UnauthorizedException("La cuenta de usuario no existe o está inactiva.")
+    if not usuario:
+        raise UnauthorizedException("El usuario autenticado no existe.")
+    if not usuario.activo:
+        raise UnauthorizedException("La cuenta de usuario está desactivada.")
+    if not usuario.rol or not usuario.rol.es_activo:
+        raise UnauthorizedException("El rol asignado no está activo.")
+
     return usuario
 
 

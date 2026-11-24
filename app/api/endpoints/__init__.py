@@ -6,6 +6,7 @@ from .incidente_endpoints import router as incidente_router
 from .laboratorio_endpoints import router as laboratorio_router
 from .licencia_endpoints import router as licencia_router
 from .matricula_endpoints import router as matricula_router
+from .reportes_endpoints import router as reportes_router
 from .rol_endpoints import router as rol_router
 from .tipo_equipo_endpoints import router as tipo_equipo_router
 from .usuario_endpoints import router as usuario_router

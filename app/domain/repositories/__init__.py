@@ -9,3 +9,4 @@ from .tipo_equipo_repository import AbstractTipoEquipoRepository
 from .workstation_repository import AbstractWorkstationRepository
 from .rol_repository import AbstractRolRepository
 from .usuario_repository import AbstractUsuarioRepository
+from .refresh_token_repository import AbstractRefreshTokenRepository

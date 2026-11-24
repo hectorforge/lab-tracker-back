@@ -1,0 +1,46 @@
+@baseUrl = http://127.0.0.1:8000
+@token = PEGAR_ACCESS_TOKEN_DE_ADMIN_O_GESTOR_AQUI
+
+### 1. Reporte de equipos (Excel)
+GET {{baseUrl}}/reportes/equipos?formato=excel&laboratorio_id=1
+Authorization: Bearer {{token}}
+
+### 2. Reporte de equipos (PDF)
+GET {{baseUrl}}/reportes/equipos?formato=pdf
+Authorization: Bearer {{token}}
+
+### 3. Reporte de incidencias (Excel)
+GET {{baseUrl}}/reportes/incidencias?formato=excel&equipo_id=1
+Authorization: Bearer {{token}}
+
+### 4. Reporte de incidencias (PDF)
+GET {{baseUrl}}/reportes/incidencias?formato=pdf
+Authorization: Bearer {{token}}
+
+### 5. Reporte de horarios y asignaciones (Excel)
+GET {{baseUrl}}/reportes/horarios?formato=excel&laboratorio_id=1&fecha_desde=2026-01-01
+Authorization: Bearer {{token}}
+
+### 6. Reporte de horarios (PDF)
+GET {{baseUrl}}/reportes/horarios?formato=pdf
+Authorization: Bearer {{token}}
+
+### 7. Reporte de matriculas (Excel)
+GET {{baseUrl}}/reportes/matriculas?formato=excel&horario_id=1
+Authorization: Bearer {{token}}
+
+### 8. Reporte de matriculas (PDF)
+GET {{baseUrl}}/reportes/matriculas?formato=pdf
+Authorization: Bearer {{token}}
+
+### 9. Reporte de laboratorios (Excel)
+GET {{baseUrl}}/reportes/laboratorios?formato=excel
+Authorization: Bearer {{token}}
+
+### 10. Reporte de laboratorios (PDF)
+GET {{baseUrl}}/reportes/laboratorios?formato=pdf
+Authorization: Bearer {{token}}
+
+### 11. Descargar reporte generado (reemplazar nombre_archivo)
+GET {{baseUrl}}/reportes/descargar/reporte_equipos_XXXXXXXX.xlsx
+Authorization: Bearer {{token}}
