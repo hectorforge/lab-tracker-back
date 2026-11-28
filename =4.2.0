@@ -1,6 +1,0 @@
-Requirement already satisfied: reportlab in ./venv/lib/python3.14/site-packages (5.1.0)
-Requirement already satisfied: pillow>=9.0.0 in ./venv/lib/python3.14/site-packages (from reportlab) (13.0.0)
-Requirement already satisfied: charset-normalizer in ./venv/lib/python3.14/site-packages (from reportlab) (3.5.2)
-
-[notice] A new release of pip is available: 26.0.1 -> 26.3
-[notice] To update, run: /Users/hectorforge/Documents/Universidad/Proyectos/lab-tracker/lab-tracker-back/venv/bin/python3.14 -m pip install --upgrade pip

@@ -1,6 +1,7 @@
 """Endpoints de matrículas y carga masiva desde Excel."""
 
 from fastapi import APIRouter, Depends, File, Form, UploadFile, status
+from sqlmodel import Session
 
 from app.api import ApiResponse
 from app.api.pagination import Pagina, ParametrosPaginacion, get_paginacion
