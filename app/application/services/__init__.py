@@ -11,4 +11,5 @@ from .workstation_service_impl import WorkstationService
 from .rol_service_impl import RolService
 from .usuario_service_impl import UsuarioService
 from .auth_service_impl import AuthService
+from .cloudinary_service_impl import CloudinaryService
 from .reporte_service_impl import ReporteService

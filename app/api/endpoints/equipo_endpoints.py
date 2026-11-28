@@ -2,7 +2,7 @@
 
 from typing import Optional
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, File, Form, UploadFile, Query, status
 from sqlmodel import Session
 
 from app.api import ApiResponse
@@ -15,6 +15,7 @@ from app.application.dtos import (
 )
 from app.application.interfaces import AbstractEquipoService
 from app.application.services import EquipoService
+from app.application.services import CloudinaryService
 from app.domain.entities import CategoriaTipoEquipo, Usuario
 from app.infrastructure.database import get_session
 from app.infrastructure.repositories import (
@@ -45,6 +46,10 @@ def get_equipo_service(
         ws_repo=WorkstationRepository(session),
         tipo_equipo_repo=TipoEquipoRepository(session),
     )
+
+
+def get_cloudinary_service() -> CloudinaryService:
+    return CloudinaryService()
 
 
 @router.post(
@@ -231,6 +236,79 @@ def actualizar_equipo(
             equipo_id, data
         ),
         message="Equipo actualizado correctamente.",
+    )
+
+
+@router.delete(
+    "/{equipo_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Eliminar equipo",
+    description="Elimina un equipo físico del inventario. Solo ``administrador``.",
+    responses={
+        204: {"description": "Equipo eliminado."},
+        404: {"description": "Equipo no encontrado.", "model": ApiResponse[None]},
+        401: {"description": "No autenticado.", "model": ApiResponse[None]},
+        403: {"description": "Solo administrador puede eliminar.", "model": ApiResponse[None]},
+    },
+)
+def eliminar_equipo(
+    equipo_id: int,
+    service: AbstractEquipoService = Depends(get_equipo_service),
+    _: Usuario = Depends(requiere_admin),
+):
+    """Elimina un equipo del inventario."""
+    service.eliminar_equipo(equipo_id)
+
+
+@router.post(
+    "/subir-imagen",
+    response_model=ApiResponse[str],
+    status_code=status.HTTP_200_OK,
+    summary="Subir imagen a Cloudinary",
+    description="Sube una imagen a Cloudinary y devuelve la URL segura (https://) para almacenar en el equipo.",
+    responses={
+        200: {
+            "description": "Imagen subida y URL retornada.",
+            "model": ApiResponse[str],
+        },
+        400: {"description": "Error en la subida a Cloudinary.", "model": ApiResponse[None]},
+        401: {"description": "No autenticado.", "model": ApiResponse[None]},
+        403: {"description": "Solo administrador puede subir imágenes.", "model": ApiResponse[None]},
+    },
+)
+def subir_imagen_cloudinary(
+    file: UploadFile = File(
+        ...,
+        description="Archivo de imagen (jpg, png, webp, etc.) a subir.",
+    ),
+    cloudinary_service: CloudinaryService = Depends(get_cloudinary_service),
+    _: Usuario = Depends(requiere_admin),
+):
+    """Sube una imagen a Cloudinary y retorna su URL segura."""
+    # Leer el contenido del archivo en bytes
+    file_bytes = file.file.read()
+    if not file_bytes:
+        return ApiResponse.error(
+            message="El archivo está vacío.",
+            code=status.HTTP_400_BAD_REQUEST,
+        )
+
+    # Subir a Cloudinary carpeta "equipos"
+    result = cloudinary_service.upload_from_bytes(
+        file_bytes=file_bytes,
+        folder="equipos",
+        public_id=f"equipo_{file.filename.rsplit('.', 1)[0]}",
+        transformation={
+            "folder": "equipos",
+            "format": file.filename.rsplit(".", 1)[1].lower()
+            if "." in file.filename
+            else "png",
+        },
+    )
+
+    return ApiResponse.ok(
+        result["url"],
+        message="Imagen subida a Cloudinary correctamente.",
     )
 
 
