@@ -32,6 +32,9 @@ class Settings(BaseSettings):
     REPORTES_PATH: str = "./reportes"
     REPORTES_FORMATOS_PERMITIDOS: str = "excel,pdf"
 
+    # CORS (Cross-Origin Resource Sharing)
+    CORS_ORIGINS: str = "http://localhost:3000,http://localhost:8080"
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
