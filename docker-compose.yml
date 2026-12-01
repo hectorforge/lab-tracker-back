@@ -3,9 +3,9 @@ services:
     image: postgres:16-alpine
     container_name: labtracker-postgres
     restart: unless-stopped
-    env_file:
+    env_file:  # Carga variables desde .env
       - .env
-    environment:
+    environment:  # Sobrescribe/define explícitamente en compose
       POSTGRES_DB: ${POSTGRES_DB:-labtracker}
       POSTGRES_USER: ${POSTGRES_USER:-labtracker}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-labtracker}
@@ -22,37 +22,58 @@ services:
       start_period: 10s
 
   api:
-    build:
+    build:  # Construye tu Dockerfile actual
       context: .
       dockerfile: Dockerfile
     container_name: labtracker-api
     restart: unless-stopped
-    env_file:
+    env_file:  # Importa TODAS las variables del .env
       - .env
-    environment:
+    environment:  # Variables críticas que FastAPI lee directamente:
+      # Cadena de conexión completa (sobreescribe si viene del .env)
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-labtracker}:${POSTGRES_PASSWORD:-labtracker}@db:5432/${POSTGRES_DB:-labtracker}
-      DEBUG: "false"
-      # JWT
-      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-cambiar-este-secreto-en-produccion-labtracker-2026}
+      
+      # Configuración de la aplicación
+      APP_NAME: ${APP_NAME:-Sistema de Inventario y Gestión de Laboratorios}
+      APP_VERSION: ${APP_VERSION:-2.0.0}
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      DEBUG: ${DEBUG:-false}  # "true" o "false" (FastAPI lo lee como bool)
+      
+      # Seguridad JWT (obligatorias)
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
       JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
       JWT_ACCESS_EXPIRE_MINUTES: ${JWT_ACCESS_EXPIRE_MINUTES:-15}
       JWT_REFRESH_EXPIRE_MINUTES: ${JWT_REFRESH_EXPIRE_MINUTES:-10080}
+      
       # Usuario administrador semilla
       ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      
       # Rate limiting
       RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-100}
       LOGIN_RATE_LIMIT_PER_MINUTE: ${LOGIN_RATE_LIMIT_PER_MINUTE:-5}
-      # Reportes
+      
+      # Reportes (Excel y PDF)
       REPORTES_PATH: ${REPORTES_PATH:-/app/reportes}
       REPORTES_FORMATOS_PERMITIDOS: ${REPORTES_FORMATOS_PERMITIDOS:-excel,pdf}
+      
+      # Subida de imagenes a Cloudinary
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET}
+      
+      # CORS (Cross-Origin Resource Sharing)
+      # Debe incluir el origen de tu frontend
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:8080}
+
     ports:
       - "8000:8000"
     volumes:
-      - ./reportes:/app/reportes
+      - ./reportes:/app/reportes  # Carpeta de reportes persistente
     depends_on:
       db:
         condition: service_healthy
 
 volumes:
   pgdata:
+    external: false

@@ -1,0 +1,28 @@
+USUARIOS DE PRUEBA - Credenciales para testing
+
+1. USUARIO ADMINISTRADOR
+   username: admin
+   password: admin123
+   rol: administrador
+   Descripción: Acceso total al sistema
+
+2. USUARIO DOCENTE
+   username: docente1
+   password: password123
+   rol: docente
+   Descripción: Puede ver sus horarios, matrículas y reportes de su asignatura
+
+3. USUARIO GESTIÓN LABORATORIOS
+   username: gestion1
+   password: gestion123
+   rol: gestion_laboratorios
+   Descripción: Consulta laboratorios, equipos, alumnos matriculados e incidentes
+
+4. USUARIO ESTUDIANTE
+   username: alumno1
+   password: alumno123
+   rol: (sin rol específico o rol de alumno)
+   Descripción: Acceso de solo lectura a su información
+
+NOTA: La política de bloqueo cuenta con 3 intentos fallidos de login.
+Los tokens tienen vencimiento de 15 minutos (access) y 7 días (refresh).

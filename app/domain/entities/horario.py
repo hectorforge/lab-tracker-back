@@ -4,6 +4,7 @@ from sqlmodel import SQLModel, Field, Relationship
 from app.domain.entities.enums import (
     EstadoHorario,
 )
+from app.domain.entities.usuario import Usuario
 
 
 if TYPE_CHECKING:
@@ -23,6 +24,11 @@ class Horario(SQLModel, table=True):
     hora_inicio: time = Field(nullable=False)
     hora_fin: time = Field(nullable=False)
     estado: EstadoHorario = Field(default=EstadoHorario.PROGRAMADO, nullable=False)
+    docente_id: Optional[int] = Field(
+        default=None,
+        foreign_key="usuarios.id",
+        nullable=True,
+    )
 
     laboratorio: Optional["Laboratorio"] = Relationship(back_populates="horarios")
     asignaciones: List["AsignacionWorkstation"] = Relationship(

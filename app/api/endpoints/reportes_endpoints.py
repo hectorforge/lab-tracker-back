@@ -11,7 +11,7 @@ from sqlmodel import Session
 
 from app.api import ApiResponse
 from app.api.pagination import get_paginacion
-from app.api.security import requiere_admin_o_gestion
+from app.api.security import requiere_admin_o_gestion, requiere_admin_o_docente
 from app.application.dtos import (
     DatosReporteEquiposDTO,
     DatosReporteHorariosDTO,
@@ -173,11 +173,14 @@ def reporte_horarios(
     laboratorio_id: int | None = Query(
         default=None, description="Filtrar por ID de laboratorio."
     ),
+    docente: str | None = Query(
+        default=None, description="Filtrar por nombre del docente responsable."
+    ),
     fecha_desde: str | None = Query(
         default=None, description="Fecha desde (YYYY-MM-DD)."
     ),
     servicio: AbstractReporteService = Depends(get_reporte_service),
-    _: Usuario = Depends(requiere_admin_o_gestion),
+    _: Usuario = Depends(requiere_admin_o_docente),
 ):
     """Genera el reporte de horarios y asignaciones en el formato solicitado."""
     params = ParametrosReporteDTO(
@@ -185,6 +188,9 @@ def reporte_horarios(
         laboratorio_id=laboratorio_id,
         fecha_desde=fecha_desde,
     )
+    # Filtrar por docente si se proporciona
+    if docente:
+        params.docente = docente  # type: ignore[attr-defined]
     return ApiResponse.ok(
         servicio.reporte_horarios(params),
         message="Reporte de horarios generado correctamente.",
@@ -222,7 +228,7 @@ def reporte_matriculas(
         default=None, description="Filtrar por ID de horario (turno)."
     ),
     servicio: AbstractReporteService = Depends(get_reporte_service),
-    _: Usuario = Depends(requiere_admin_o_gestion),
+    _: Usuario = Depends(requiere_admin_o_docente),
 ):
     """Genera el reporte de matrículas en el formato solicitado."""
     params = ParametrosReporteDTO(formato=formato, laboratorio_id=horario_id)

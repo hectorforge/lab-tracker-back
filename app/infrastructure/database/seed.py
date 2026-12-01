@@ -154,6 +154,38 @@ def _crear_roles_y_admin(session: Session) -> Optional[Rol]:
             )
         )
 
+    # Usuario docente
+    docente_rol = rol_repo.get_by_nombre(RolNombre.DOCENTE)
+    if docente_rol and not usuario_repo.get_by_username("docente1"):
+        usuario_repo.create(
+            Usuario(
+                username="docente1",
+                nombres="María",
+                apellidos="Gómez Pérez",
+                correo="maria.gomez@universidad.edu.pe",
+                password_hash=hash_password("password123"),
+                url_imagen=None,
+                activo=True,
+                rol_id=docente_rol.id,
+            )
+        )
+
+    # Usuario de gestión de laboratorios
+    gestion_rol = rol_repo.get_by_nombre(RolNombre.GESTION_LABORATORIOS)
+    if gestion_rol and not usuario_repo.get_by_username("gestion1"):
+        usuario_repo.create(
+            Usuario(
+                username="gestion1",
+                nombres="Personal",
+                apellidos="de Laboratorio",
+                correo="gestion@universidad.edu.pe",
+                password_hash=hash_password("gestion123"),
+                url_imagen=None,
+                activo=True,
+                rol_id=gestion_rol.id,
+            )
+        )
+
     return admin_rol
 
 

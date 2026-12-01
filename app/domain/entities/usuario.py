@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import TYPE_CHECKING, Optional
 
 from sqlmodel import Field, Relationship, SQLModel
@@ -26,6 +26,8 @@ class Usuario(SQLModel, table=True):
     rol_id: int = Field(foreign_key="roles.id", nullable=False)
     creado_en: datetime = Field(default_factory=_ahora, nullable=False)
     actualizado_en: datetime = Field(default_factory=_ahora, nullable=False)
+    intentos_fallidos: int = Field(default=0, nullable=False)
+    bloqueado_hasta: Optional[datetime] = Field(default=None, nullable=True)
 
     rol: Optional["Rol"] = Relationship(back_populates="usuarios")
     refresh_tokens: list["RefreshToken"] = Relationship(back_populates="usuario")
@@ -35,3 +37,24 @@ class Usuario(SQLModel, table=True):
             raise ValueError("El username solo admite letras, números, - y _.")
         if self.correo and not PATRON_CORREO.match(self.correo.strip().lower()):
             raise ValueError("El correo no tiene un formato válido.")
+
+    def incrementar_intentos_fallidos(self) -> None:
+        """Incrementa el contador de intentos fallidos y bloquea si alcanza 3."""
+        self.intentos_fallidos += 1
+        if self.intentos_fallidos >= 3:
+            self.bloqueado_hasta = datetime.now(timezone.utc) + timedelta(minutes=30)
+        # Asegurar que el campo no sea None para la base de datos
+        if self.bloqueado_hasta is None:
+            self.bloqueado_hasta = datetime.now(timezone.utc) + timedelta(days=1)
+
+    def reiniciar_intentos_fallidos(self) -> None:
+        """Resetea el contador de intentos fallidos tras un login exitoso."""
+        self.intentos_fallidos = 0
+        self.bloqueado_hasta = None
+
+    @property
+    def esta_bloqueado(self) -> bool:
+        """Consulta si la cuenta está actualmente bloqueada."""
+        if self.bloqueado_hasta is None:
+            return False
+        return datetime.now(timezone.utc) < self.bloqueado_hasta

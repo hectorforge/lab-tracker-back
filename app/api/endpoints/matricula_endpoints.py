@@ -183,3 +183,34 @@ def eliminar_matricula(
 ):
     """Da de baja una matrícula existente."""
     service.eliminar_matricula(matricula_id)
+
+
+@router.get(
+    "/por-docente/{docente}",
+    response_model=ApiResponse[Pagina[MatriculaDTO]],
+    status_code=status.HTTP_200_OK,
+    summary="Listar alumnos por docente",
+    description=(
+        "Lista los alumnos matriculados en los horarios impartidos por un docente "
+        "específico. Filtra por el nombre del docente responsable del horario."
+    ),
+    responses={
+        200: {
+            "description": "Alumnos del docente paginados.",
+            "model": ApiResponse[Pagina[MatriculaDTO]],
+        },
+        401: {"description": "No autenticado.", "model": ApiResponse[None]},
+        403: {"description": "Sin permisos de lectura.", "model": ApiResponse[None]},
+    },
+)
+def listar_alumnos_por_docente(
+    docente: str,
+    paginacion: ParametrosPaginacion = Depends(get_paginacion),
+    service: AbstractMatriculaService = Depends(get_matricula_service),
+    _: Usuario = Depends(requiere_lectura),
+):
+    """Lista alumnos matriculados en horarios de un docente."""
+    return ApiResponse.ok(
+        service.listar_matriculas_por_docente(paginacion, docente),
+        message="Alumnos del docente obtenidos correctamente.",
+    )

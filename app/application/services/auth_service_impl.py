@@ -33,12 +33,27 @@ class AuthService(AbstractAuthService):
 
     def login(self, data: LoginDTO) -> TokenDTO:
         usuario = self.usuario_repo.get_by_username(data.username)
+
+        # Verificar si la cuenta está bloqueada
+        if usuario and usuario.esta_bloqueado:
+            raise UnauthorizedException(
+                f"La cuenta está bloqueada hasta {usuario.bloqueado_hasta.strftime('%d/%m/%Y %H:%M')}. "
+                "Intente nuevamente más tarde."
+            )
+
         if not usuario or not verify_password(data.password, usuario.password_hash):
+            # Incrementar intentos fallidos y guardar
+            usuario.incrementar_intentos_fallidos()
+            self.usuario_repo.update(usuario)  # type: ignore[attr-slot]
             raise UnauthorizedException("Usuario o contraseña incorrectos.")
         if not usuario.activo:
             raise UnauthorizedException("La cuenta de usuario está desactivada.")
         if not usuario.rol or not usuario.rol.es_activo:
             raise UnauthorizedException("El rol asignado no está activo.")
+
+        # Reiniciar contador de intentos fallidos tras login exitoso
+        usuario.reiniciar_intentos_fallidos()
+        self.usuario_repo.update(usuario)  # type: ignore[attr-slot]
 
         # Revocar refresh tokens previos del usuario (una sesión activa por usuario)
         self.refresh_token_repo.revocar_todos_por_usuario(usuario.id)

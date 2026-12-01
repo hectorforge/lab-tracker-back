@@ -214,6 +214,37 @@ class MatriculaService(AbstractMatriculaService):
         pagina = self.matricula_repo.listar(paginacion, horario_id=horario_id)
         return mapear_pagina(pagina, self._a_dto)
 
+    def listar_matriculas_por_docente(
+        self, paginacion: ParametrosPaginacion, docente: str
+    ) -> Pagina[MatriculaDTO]:
+        """Lista matriculas filtradas por docente responsable a través de sus horarios."""
+        # Primero obtenemos los horarios de este docente
+        horarios = self.horario_repo.listar_por_docente(paginacion, docente)
+        horario_ids = {h.id for h in horarios.items} if horarios.items else set()
+        
+        # Obtenemos todas las matrículas (sin filtro de horario en el repo)
+        all_pagina = self.matricula_repo.listar(paginacion, horario_id=None)
+        
+        # Filtramos localmente por los horarios del docente
+        matriculas_filtradas = [
+            m for m in all_pagina.items
+            if m.horario_id is not None and m.horario_id in horario_ids
+        ]
+        
+        # Construir objeto Pagina para mapear
+        total = len(matriculas_filtradas)
+        pagina_result = Pagina(
+            items=matriculas_filtradas,
+            total=total,
+            pagina=paginacion.pagina,
+            tamano_pagina=paginacion.tamano_pagina,
+            total_paginas=(total + paginacion.tamano_pagina - 1) // paginacion.tamano_pagina
+            if total > 0
+            else 0,
+        )
+        
+        return mapear_pagina(pagina_result, self._a_dto)
+
     def eliminar_matricula(self, matricula_id: int) -> None:
         entidad = self.matricula_repo.get_by_id(matricula_id)
         if not entidad:

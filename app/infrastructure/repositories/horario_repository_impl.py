@@ -43,6 +43,34 @@ class HorarioRepository(BaseRepository[Horario], AbstractHorarioRepository):
         ordenado = statement.order_by(Horario.fecha.desc(), Horario.hora_inicio.asc())
         return self.paginar(ordenado, paginacion)
 
+    def listar_desde(
+        self,
+        paginacion: ParametrosPaginacion,
+        laboratorio_id: Optional[int] = None,
+        fecha_desde: Optional[date] = None,
+        estado: Optional[EstadoHorario] = None,
+    ) -> Pagina[Horario]:
+        """Lista horarios desde una fecha dada (filtro >=), útil para reportes."""
+        statement = select(Horario)
+        if laboratorio_id is not None:
+            statement = statement.where(Horario.laboratorio_id == laboratorio_id)
+        if fecha_desde is not None:
+            statement = statement.where(Horario.fecha >= fecha_desde)
+        if estado is not None:
+            statement = statement.where(Horario.estado == estado)
+        ordenado = statement.order_by(Horario.fecha.desc(), Horario.hora_inicio.asc())
+        return self.paginar(ordenado, paginacion)
+
+    def listar_por_docente(
+        self,
+        paginacion: ParametrosPaginacion,
+        docente_id: int,
+    ) -> Pagina[Horario]:
+        """Lista horarios asignados a un docente específico."""
+        statement = select(Horario).where(Horario.docente_id == docente_id)
+        ordenado = statement.order_by(Horario.fecha.desc(), Horario.hora_inicio.asc())
+        return self.paginar(ordenado, paginacion)
+
     def create_asignacion(
         self, asignacion: AsignacionWorkstation
     ) -> AsignacionWorkstation:
@@ -84,6 +112,17 @@ class HorarioRepository(BaseRepository[Horario], AbstractHorarioRepository):
             statement = statement.where(
                 AsignacionWorkstation.codigo_alumno == codigo_alumno
             )
+        return self.paginar(statement, paginacion)
+
+    def listar_por_docente(
+        self, paginacion: ParametrosPaginacion, docente: str
+    ) -> Pagina[Horario]:
+        """Lista horarios filtrados por docente responsable (nombre string)."""
+        statement = (
+            select(Horario)
+            .where(Horario.docente_responsable == docente)
+            .order_by(Horario.fecha.desc(), Horario.hora_inicio.asc())
+        )
         return self.paginar(statement, paginacion)
 
     def listar_historial_alumno(

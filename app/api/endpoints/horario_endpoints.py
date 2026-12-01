@@ -337,3 +337,34 @@ def historial_responsabilidad_alumno(
         service.consultar_historial_alumno(paginacion, codigo_alumno),
         message="Historial del alumno obtenido correctamente.",
     )
+
+
+@router.get(
+    "/por-docente/{docente}",
+    response_model=ApiResponse[Pagina[HorarioDTO]],
+    status_code=status.HTTP_200_OK,
+    summary="Listar horarios por docente",
+    description=(
+        "Lista los horarios/turnos asignados a un docente específico. "
+        "Filtra por el nombre del docente responsable (campo ``docente_responsable``)."
+    ),
+    responses={
+        200: {
+            "description": "Horarios del docente.",
+            "model": ApiResponse[Pagina[HorarioDTO]],
+        },
+        401: {"description": "No autenticado.", "model": ApiResponse[None]},
+        403: {"description": "Sin permisos de lectura.", "model": ApiResponse[None]},
+    },
+)
+def listar_horarios_por_docente(
+    docente: str,
+    paginacion: ParametrosPaginacion = Depends(get_paginacion),
+    service: AbstractHorarioService = Depends(get_horario_service),
+    _: Usuario = Depends(requiere_lectura),
+):
+    """Lista horarios filtrados por docente responsable."""
+    return ApiResponse.ok(
+        service.listar_por_docente(paginacion, docente),
+        message="Horarios del docente obtenidos correctamente.",
+    )
