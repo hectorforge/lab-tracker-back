@@ -49,6 +49,18 @@ class AbstractHorarioRepository(ABC):
         pass
 
     @abstractmethod
+    def listar_desde(
+        self,
+        paginacion: ParametrosPaginacion,
+        laboratorio_id: Optional[int] = None,
+        fecha_desde: Optional[date] = None,
+        estado: Optional[EstadoHorario] = None,
+        docente: Optional[str] = None,
+    ) -> Pagina[Horario]:
+        """Lista horarios desde una fecha dada (>=) con filtros opcionales."""
+        pass
+
+    @abstractmethod
     def create(self, obj: Horario) -> Horario:
         """Persiste un horario nuevo.
 
@@ -155,6 +167,13 @@ class AbstractHorarioRepository(ABC):
         Returns:
             Pagina[AsignacionWorkstation]: Página de asignaciones.
         """
+        pass
+
+    @abstractmethod
+    def listar_por_docente(
+        self, paginacion: ParametrosPaginacion, docente: str
+    ) -> Pagina[Horario]:
+        """Lista horarios filtrados por nombre de docente responsable."""
         pass
 
     @abstractmethod

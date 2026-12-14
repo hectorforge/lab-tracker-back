@@ -186,11 +186,9 @@ def reporte_horarios(
     params = ParametrosReporteDTO(
         formato=formato,
         laboratorio_id=laboratorio_id,
+        docente=docente,
         fecha_desde=fecha_desde,
     )
-    # Filtrar por docente si se proporciona
-    if docente:
-        params.docente = docente  # type: ignore[attr-defined]
     return ApiResponse.ok(
         servicio.reporte_horarios(params),
         message="Reporte de horarios generado correctamente.",
@@ -231,7 +229,7 @@ def reporte_matriculas(
     _: Usuario = Depends(requiere_admin_o_docente),
 ):
     """Genera el reporte de matrículas en el formato solicitado."""
-    params = ParametrosReporteDTO(formato=formato, laboratorio_id=horario_id)
+    params = ParametrosReporteDTO(formato=formato, horario_id=horario_id)
     return ApiResponse.ok(
         servicio.reporte_matriculas(params),
         message="Reporte de matrículas generado correctamente.",

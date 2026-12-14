@@ -20,8 +20,14 @@ class ParametrosReporteDTO(BaseModel):
     laboratorio_id: Optional[int] = Field(
         default=None, gt=0, description="Filtrar por laboratorio."
     )
+    horario_id: Optional[int] = Field(
+        default=None, gt=0, description="Filtrar por horario/turno."
+    )
     equipo_id: Optional[int] = Field(
         default=None, gt=0, description="Filtrar por equipo."
+    )
+    docente: Optional[str] = Field(
+        default=None, max_length=120, description="Filtrar por docente responsable."
     )
     carrera: Optional[str] = Field(
         default=None, max_length=120, description="Filtrar por carrera de alumnos."
